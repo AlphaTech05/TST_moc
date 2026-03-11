@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="N satish kumar">
+    <title>MOCK_TEST_ENGINE | ALPHA TECH SOURCES</title>
+    <link rel="icon" type="image/jpeg" href="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg">
+    <style>
+        :root { --primary: #00d4ff; --bg: #0a0a0b; --card: #161618; --text: #ffffff; --accent: #ff0055; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', Roboto, sans-serif; overflow-x: hidden; }
+        
+        /* Header */
+        header { height: 70px; background: #000; display: flex; align-items: center; justify-content: space-between; padding: 0 50px; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 1000; }
+        .logo-box { display: flex; align-items: center; gap: 15px; }
+        .logo-img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--primary); }
+        .timer-display { font-family: 'Courier New', monospace; font-size: 1.8rem; color: var(--accent); font-weight: bold; }
+
+        /* Layout */
+        .main-stage { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; min-height: calc(100vh - 140px); }
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 100%; max-width: 1100px; }
+        .video-box { background: var(--card); border-radius: 20px; border: 1px solid #222; height: 380px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .active-glow { border-color: var(--primary); box-shadow: 0 0 20px rgba(0, 212, 255, 0.2); }
+        
+        video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); background: #000; }
+        .ai-thumb { width: 160px; height: 160px; border-radius: 50%; border: 4px solid var(--primary); transition: 0.3s; }
+        .pulse { animation: speaking-pulse 1s infinite; }
+        @keyframes speaking-pulse { 0% { transform: scale(1); border-color: var(--primary); } 50% { transform: scale(1.05); border-color: #fff; } 100% { transform: scale(1); border-color: var(--primary); } }
+
+        /* Controls */
+        .transcript-area { width: 100%; max-width: 1100px; margin-top: 30px; background: rgba(255,255,255,0.05); padding: 25px; border-radius: 15px; border-left: 5px solid var(--primary); font-size: 1.2rem; line-height: 1.6; min-height: 60px; }
+        .btn-group { margin-top: 30px; display: flex; gap: 20px; }
+        .action-btn { padding: 16px 45px; border-radius: 50px; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: 0.3s; font-size: 1rem; }
+        .primary-btn { background: var(--primary); color: #000; }
+        .primary-btn:hover { background: #fff; transform: translateY(-3px); }
+        .next-btn { background: #222; color: #fff; border: 1px solid #444; }
+        .next-btn:hover { background: #333; }
+
+        /* Results */
+        #results-overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 9999; overflow-y: auto; padding: 60px 20px; }
+        .report-wrapper { max-width: 900px; margin: 0 auto; }
+        .stat-circle { width: 150px; height: 150px; border-radius: 50%; border: 8px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 900; margin: 0 auto 40px; }
+        .q-card { background: var(--card); padding: 25px; border-radius: 15px; margin-bottom: 20px; border-bottom: 4px solid #333; }
+        
+        footer { padding: 30px; text-align: center; color: #555; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-box">
+        <img src="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg" class="logo-img">
+        <div style="font-weight: 800; letter-spacing: 1px;">ALPHA TECH <span style="color:var(--primary)">MOCK TEST</span></div>
+    </div>
+    <div class="timer-display" id="timer">15:00</div>
+</header>
+
+<div class="main-stage">
+    <div class="grid-container">
+        <div class="video-box active-glow">
+            <img src="https://image2url.com/r2/default/images/1773222174296-bddbf4fc-5f20-42ec-a1e8-3b733b4c940f.jpeg" class="ai-thumb" id="ai-img">
+            <h3 id="ai-status" style="margin-top:20px; color:var(--primary); font-size: 0.9rem; letter-spacing: 2px;">AI SYSTEM READY</h3>
+        </div>
+        <div class="video-box">
+            <video id="webcam" autoplay playsinline muted></video>
+        </div>
+    </div>
+
+    <div class="transcript-area" id="transcript">
+        Press <b>Start Interview</b> to begin. The AI will ask 20 random questions to test your proficiency.
+    </div>
+
+    <div class="btn-group">
+        <button class="action-btn primary-btn" id="start-trigger" onclick="initSession()">Start Interview</button>
+        <button class="action-btn next-btn" id="next-trigger" onclick="handleNext()" style="display:none;">Submit & Continue</button>
+    </div>
+</div>
+
+<footer>© 2026 ALPHA TECH SOURCES | Designed by N satish kumar</footer>
+
+<!-- Results Page -->
+<div id="results-overlay">
+    <div class="report-wrapper">
+        <h1 style="text-align:center; font-size: 2.5rem;">Mock Test Performance</h1>
+        <div class="stat-circle" id="score-val">0%</div>
+        <div id="report-content"></div>
+        <button class="action-btn primary-btn" onclick="location.reload()" style="display:block; margin: 50px auto;">Restart New Test</button>
+    </div>
+</div>
+
+<script>
+    // --- 100 QUESTION POOL (NO NUMBERS) ---
+    const questionPool = [
+        { q: "Tell me about yourself and your professional background.", ref: "General introduction." },
+        { q: "Why do you want to pursue a career in technology?", ref: "Motivation and goals." },
+        { q: "What is your greatest technical strength and how do you apply it?", ref: "Self-awareness and skill application." },
+        { q: "Explain the difference between a client and a server in simple terms.", ref: "Networking basics." },
+        { q: "How do you handle working on a project with a very tight deadline?", ref: "Time management and pressure handling." },
+        { q: "What is the importance of version control systems like Git?", ref: "Collaboration and tracking." },
+        { q: "Describe a time you encountered a difficult bug. How did you solve it?", ref: "Problem solving skills." },
+        { q: "What do you understand by the term Responsive Web Design?", ref: "UI/UX principles." },
+        { q: "Explain the difference between a GET and a POST request.", ref: "Web communication." },
+        { q: "How do you keep your technical skills up to date?", ref: "Continuous learning." },
+        { q: "What is an API, and why is it useful?", ref: "Integration concepts." },
+        { q: "Describe the difference between an Array and a Linked List.", ref: "Data Structures." },
+        { q: "What is the role of a Database Management System?", ref: "Data persistence." },
+        { q: "How do you ensure your code is readable and maintainable?", ref: "Best practices." },
+        { q: "What is the difference between Synchronous and Asynchronous programming?", ref: "Execution flow." }
+    ];
+
+    // Auto-generate additional testing questions to reach 100
+    const topics = ["Cloud Computing", "Cyber Security", "Mobile Development", "DevOps", "AI Ethics", "Data Privacy", "Quality Assurance", "Agile Methodology", "System Design", "User Accessibility"];
+    for(let i=0; i<85; i++) {
+        let t = topics[i % topics.length];
+        questionPool.push({
+            q: `What are the key benefits and challenges of implementing ${t} in a large scale enterprise environment?`,
+            ref: `Industry standard insights on ${t}.`
+        });
+    }
+
+    // --- LOGIC ---
+    let activeQuestions = [];
+    let currentStep = 0;
+    let userResponses = [];
+    let secondsLeft = 900;
+    let timerInterval;
+    let speechRecognition;
+    const synth = window.speechSynthesis;
+    let aiVoice;
+
+    // Load Voice
+    function setVoice() {
+        aiVoice = synth.getVoices().find(v => v.name.includes('Female') || v.name.includes('Google UK English Female'));
+    }
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = setVoice;
+
+    async function initSession() {
+        // Shuffle and pick 20
+        activeQuestions = [...questionPool].sort(() => 0.5 - Math.random()).slice(0, 20);
+        
+        document.getElementById('start-trigger').style.display = 'none';
+        document.getElementById('next-trigger').style.display = 'block';
+
+        // Camera
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            document.getElementById('webcam').srcObject = stream;
+        } catch (err) { console.warn("Camera access refused"); }
+
+        startTimer();
+        setupRecognition();
+        askQuestion();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            secondsLeft--;
+            let mins = Math.floor(secondsLeft / 60);
+            let secs = secondsLeft % 60;
+            document.getElementById('timer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (secondsLeft <= 0) endSession();
+        }, 1000);
+    }
+
+    function askQuestion() {
+        if (currentStep >= activeQuestions.length) { endSession(); return; }
+
+        const qText = activeQuestions[currentStep].q;
+        document.getElementById('transcript').innerHTML = `<strong>AI:</strong> ${qText}`;
+
+        const utterance = new SpeechSynthesisUtterance(qText);
+        if (aiVoice) utterance.voice = aiVoice;
+        utterance.rate = 1.0;
+
+        utterance.onstart = () => document.getElementById('ai-img').classList.add('pulse');
+        utterance.onend = () => {
+            document.getElementById('ai-img').classList.remove('pulse');
+            startListening();
+        };
+
+        synth.speak(utterance);
+    }
+
+    function setupRecognition() {
+        const SpeechClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechClass) return;
+        speechRecognition = new SpeechClass();
+        speechRecognition.continuous = true;
+        speechRecognition.interimResults = true;
+
+        speechRecognition.onresult = (event) => {
+            let transcript = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+            }
+            document.getElementById('transcript').innerHTML = `<strong>YOU:</strong> ${transcript}`;
+            userResponses[currentStep] = { q: activeQuestions[currentStep].q, ans: transcript, ref: activeQuestions[currentStep].ref };
+        };
+    }
+
+    function startListening() {
+        try { speechRecognition.start(); } catch(e) {}
+    }
+
+    function handleNext() {
+        if (speechRecognition) speechRecognition.stop();
+        if (!userResponses[currentStep]) {
+            userResponses[currentStep] = { q: activeQuestions[currentStep].q, ans: "(Silent)", ref: activeQuestions[currentStep].ref };
+        }
+        currentStep++;
+        document.getElementById('transcript').innerHTML = "<em>System processing...</em>";
+        setTimeout(askQuestion, 800);
+    }
+
+    function endSession() {
+        clearInterval(timerInterval);
+        synth.cancel();
+        document.getElementById('results-overlay').style.display = 'block';
+        
+        let reportHtml = "";
+        let totalWords = 0;
+
+        userResponses.forEach(item => {
+            totalWords += (item.ans || "").split(" ").length;
+            reportHtml += `
+                <div class="q-card">
+                    <h3 style="color:var(--primary); margin-top:0;">${item.q}</h3>
+                    <p><strong>Your Answer:</strong> ${item.ans}</p>
+                    <p style="color:#888; font-size:0.9rem;"><strong>Key Concept:</strong> ${item.ref}</p>
+                </div>
+            `;
+        });
+
+        const engagementScore = Math.min(Math.floor((totalWords / 400) * 100), 100);
+        document.getElementById('score-val').innerText = engagementScore + "%";
+        document.getElementById('report-content').innerHTML = reportHtml;
+    }
+</script>
+
+</body>
+</html>
